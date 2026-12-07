@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/part_definition.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/parts/ring.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ring"
+display_name = "Anillo"
+description = "Se atraviesa. 5 puntos y +2 al combo: ideal antes de un bumper."
+scene = ExtResource("2_scene")
+base_cost = 60
+cost_growth = 1.6
+footprint_radius = 26.0
+color = Color(1, 0.819608, 0.4, 1)

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/simulation/board.gd" id="1_board"]
+[ext_resource type="PackedScene" path="res://scenes/parts/bumper.tscn" id="2_bumper"]
+[ext_resource type="PackedScene" path="res://scenes/parts/flipper.tscn" id="3_flipper"]
+
+[node name="Board" type="Node2D"]
+script = ExtResource("1_board")
+
+[node name="BallSpawn" type="Marker2D" parent="."]
+position = Vector2(610, 955)
+
+[node name="Parts" type="Node2D" parent="."]
+
+[node name="BumperLeft" parent="Parts" instance=ExtResource("2_bumper")]
+position = Vector2(190, 300)
+
+[node name="BumperRight" parent="Parts" instance=ExtResource("2_bumper")]
+position = Vector2(390, 300)
+
+[node name="BumperCenter" parent="Parts" instance=ExtResource("2_bumper")]
+position = Vector2(290, 440)
+points = 25
+color = Color(0.3, 0.8, 1, 1)
+
+[node name="FlipperLeft" parent="Parts" instance=ExtResource("3_flipper")]
+position = Vector2(170, 850)
+
+[node name="FlipperRight" parent="Parts" instance=ExtResource("3_flipper")]
+position = Vector2(410, 850)
+side = 1
