@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SlotPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/slot_pattern.gd" id="1_pattern"]
+
+[resource]
+script = ExtResource("1_pattern")
+id = &"diamond"
+display_name = "Diamante"
+points = PackedVector2Array(205, 330, 290, 330, 375, 330, 120, 410, 205, 410, 290, 410, 375, 410, 460, 410, 120, 490, 205, 490, 290, 490, 375, 490, 460, 490, 120, 570, 205, 570, 290, 570, 375, 570, 460, 570, 205, 650, 290, 650, 375, 650)
+removal_chance = 0.15
+special_chance = 0.18
+min_slots = 8

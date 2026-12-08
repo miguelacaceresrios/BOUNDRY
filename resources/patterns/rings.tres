@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SlotPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/slot_pattern.gd" id="1_pattern"]
+
+[resource]
+script = ExtResource("1_pattern")
+id = &"rings"
+display_name = "Anillos"
+points = PackedVector2Array(290, 480, 390, 480, 340, 567, 240, 567, 190, 480, 240, 393, 340, 393, 475, 540, 405, 638, 290, 675, 175, 638, 105, 540, 105, 420, 175, 322, 405, 322, 475, 420)
+removal_chance = 0.15
+special_chance = 0.15
+min_slots = 8

@@ -1,9 +1,8 @@
 @tool
 class_name Board
 extends Node2D
-## Tablero base: paredes, carril del lanzador y drenaje.
-## Las piezas (bumpers, flippers) son hijos instanciados en la escena,
-## así se pueden mover desde el editor.
+## Tablero base: paredes, carril del lanzador, drenaje y casillas de construcción.
+## Las piezas colocadas viven en el nodo Parts; los flippers vienen de la escena.
 
 const SIZE := Vector2(640, 980)
 const WALL_THICKNESS := 16.0
@@ -11,8 +10,9 @@ const WALL_THICKNESS := 16.0
 const LAUNCHER_RECT := Rect2(580, 880, 60, 100)
 ## Zona bajo los flippers: si la bola entra, se pierde.
 const DRAIN_RECT := Rect2(0, 940, 580, 80)
-## Zona donde el jugador puede colocar piezas compradas.
-const BUILD_RECT := Rect2(30, 140, 520, 580)
+## Altura y recorrido horizontal por donde patrullan los enemigos.
+const ENEMY_Y := 210.0
+const ENEMY_LANE := Vector2(80, 500)
 
 ## Segmentos de pared en coordenadas locales del tablero (pares de puntos).
 const WALLS := [
@@ -36,6 +36,9 @@ const WALLS := [
 @onready var _ball_spawn: Marker2D = $BallSpawn
 @onready var _parts: Node2D = $Parts
 
+## Casillas de la run: {position: Vector2, multiplier: int, part: Node2D o null}.
+var _slots: Array[Dictionary] = []
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -52,25 +55,72 @@ func is_in_launcher(global_pos: Vector2) -> bool:
 	return LAUNCHER_RECT.has_point(to_local(global_pos))
 
 
-## Indica si un círculo de [param radius] en [param global_pos] cabe en la zona construible.
-func is_buildable(global_pos: Vector2, radius: float) -> bool:
-	return BUILD_RECT.grow(-radius).has_point(to_local(global_pos))
+func get_enemy_lane() -> Vector2:
+	return ENEMY_LANE
+
+
+func add_enemy(enemy: Node2D) -> void:
+	enemy.position = Vector2((ENEMY_LANE.x + ENEMY_LANE.y) * 0.5, ENEMY_Y)
+	add_child(enemy)
 
 
 func get_parts() -> Array[Node]:
 	return _parts.get_children()
 
 
-func add_part(part: Node2D, global_pos: Vector2) -> void:
+# --- Casillas ---
+
+func setup_slots(slots: Array[Dictionary]) -> void:
+	_slots.clear()
+	for slot in slots:
+		_slots.append({"position": slot.position, "multiplier": slot.multiplier, "part": null})
+	queue_redraw()
+
+
+func slot_count() -> int:
+	return _slots.size()
+
+
+func slot_global_position(index: int) -> Vector2:
+	return to_global(_slots[index].position)
+
+
+func slot_multiplier(index: int) -> int:
+	return _slots[index].multiplier
+
+
+func is_slot_free(index: int) -> bool:
+	return _slots[index].part == null
+
+
+func free_slots() -> Array[int]:
+	var result: Array[int] = []
+	for i in _slots.size():
+		if is_slot_free(i):
+			result.append(i)
+	return result
+
+
+## Casilla libre más cercana a [param global_pos] dentro de [param max_distance], o -1.
+func nearest_free_slot(global_pos: Vector2, max_distance: float) -> int:
+	var best := -1
+	var best_distance := max_distance
+	var local := to_local(global_pos)
+	for i in _slots.size():
+		var d: float = local.distance_to(_slots[i].position)
+		if d <= best_distance and is_slot_free(i):
+			best = i
+			best_distance = d
+	return best
+
+
+## Coloca [param part] en la casilla. Las casillas especiales multiplican sus puntos.
+func place_in_slot(index: int, part: Node2D) -> void:
+	_slots[index].part = part
+	part.position = _slots[index].position
+	part.set_meta(&"slot_multiplier", _slots[index].multiplier)
 	_parts.add_child(part)
-	part.global_position = global_pos
-
-
-## Dibuja el contorno de la zona construible sobre [param canvas] (vista previa).
-func draw_buildable_area(canvas: CanvasItem) -> void:
-	var rect := Rect2(canvas.to_local(to_global(BUILD_RECT.position)), BUILD_RECT.size)
-	canvas.draw_rect(rect, Color(0.36, 1.0, 0.63, 0.05))
-	canvas.draw_rect(rect, Color(0.36, 1.0, 0.63, 0.35), false, 2.0)
+	queue_redraw()
 
 
 func _build_walls() -> void:
@@ -119,3 +169,15 @@ func _draw() -> void:
 		draw_line(segment[0], segment[1], wall_color, WALL_THICKNESS)
 		draw_circle(segment[0], WALL_THICKNESS * 0.5, wall_color)
 		draw_circle(segment[1], WALL_THICKNESS * 0.5, wall_color)
+	_draw_slots()
+
+
+func _draw_slots() -> void:
+	var font := ThemeDB.fallback_font
+	for slot in _slots:
+		var special: bool = slot.multiplier > 1
+		var tint := Color("ffd166") if special else Color(1, 1, 1, 0.25)
+		draw_arc(slot.position, 34.0, 0.0, TAU, 32, tint, 2.0 if special else 1.5, true)
+		if special and slot.part == null:
+			draw_string(font, slot.position + Vector2(-14, 8), "×%d" % slot.multiplier,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 22, tint)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/abilities/ability_freeze_flipper.gd" id="2_ability_freeze_flipper"]
+
+[sub_resource type="Resource" id="Ability_0"]
+script = ExtResource("2_ability_freeze_flipper")
+display_name = "Congelar"
+duration = 2.2
+
+[resource]
+script = ExtResource("1_def")
+id = &"escarcha"
+display_name = "Escarcha"
+description = "Congela uno de tus flippers."
+color = Color(0.45, 0.85, 1, 1)
+hp_multiplier = 1.1
+min_round = 2
+move_speed = 90.0
+action_interval = 5.5
+abilities = [SubResource("Ability_0")]
+hit_points = 15

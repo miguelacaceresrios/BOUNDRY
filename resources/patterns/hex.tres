@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SlotPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/slot_pattern.gd" id="1_pattern"]
+
+[resource]
+script = ExtResource("1_pattern")
+id = &"hex"
+display_name = "Panal"
+points = PackedVector2Array(90, 300, 190, 300, 290, 300, 390, 300, 490, 300, 140, 380, 240, 380, 340, 380, 440, 380, 90, 460, 190, 460, 290, 460, 390, 460, 490, 460, 140, 540, 240, 540, 340, 540, 440, 540, 90, 620, 190, 620, 290, 620, 390, 620, 490, 620)
+removal_chance = 0.2
+special_chance = 0.12
+min_slots = 8

@@ -1,7 +1,8 @@
 extends Node2D
-## Orquesta la partida: controles, lanzador, respawn de la bola y feedback.
+## Orquesta la partida: mods, controles, lanzador, respawn de la bola y feedback.
 
-const LAUNCH_MIN := 900.0
+## Mínimo para que la bola salga siempre del carril (~1090 con la gravedad actual).
+const LAUNCH_MIN := 1150.0
 const LAUNCH_MAX := 1600.0
 ## Segundos para cargar el lanzador al máximo.
 const CHARGE_TIME := 1.0
@@ -13,18 +14,28 @@ const REST_SPEED := 40.0
 @onready var fx: Node2D = $Fx
 
 var _charge := 0.0
+var _run_over := false
 
 
 func _ready() -> void:
+	# Antes de que la run pida contenido (RunManager arranca de forma diferida).
+	ModLoader.load_all()
 	_setup_input()
 	GameEvents.ball_drained.connect(_on_ball_drained)
 	GameEvents.points_awarded.connect(_on_points_awarded)
+	GameEvents.enemy_acted.connect(_on_enemy_acted)
+	GameEvents.run_lost.connect(func(_stats: Dictionary) -> void: _run_over = true)
 	ball.global_position = board.ball_spawn_position()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _run_over and event.is_action_pressed(&"new_run"):
+		get_tree().reload_current_scene()
 
 
 func _physics_process(delta: float) -> void:
 	var previous := _charge
-	if _ball_ready_to_launch():
+	if _ball_ready_to_launch() and not _run_over:
 		if Input.is_action_pressed(&"launch"):
 			_charge = minf(_charge + delta / CHARGE_TIME, 1.0)
 		elif _charge > 0.0:
@@ -49,6 +60,10 @@ func _on_points_awarded(amount: int, at: Vector2) -> void:
 	FloatingText.spawn(fx, "+%d" % amount, at)
 
 
+func _on_enemy_acted(text: String, at: Vector2) -> void:
+	FloatingText.spawn(fx, text, at, Color("ff5c6c"), 30)
+
+
 ## Acciones registradas por código para no depender de project.godot.
 ## Más adelante se pueden mover a Proyecto > Configuración > Mapa de entrada.
 func _setup_input() -> void:
@@ -56,6 +71,7 @@ func _setup_input() -> void:
 		&"flip_left": [KEY_A, KEY_LEFT],
 		&"flip_right": [KEY_D, KEY_RIGHT],
 		&"launch": [KEY_SPACE, KEY_DOWN],
+		&"new_run": [KEY_R],
 	}
 	for action: StringName in bindings:
 		if InputMap.has_action(action):

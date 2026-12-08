@@ -6,11 +6,11 @@ const RISE := 60.0
 const DURATION := 0.7
 
 
-static func spawn(parent: Node, text_value: String, at: Vector2) -> void:
+static func spawn(parent: Node, text_value: String, at: Vector2, color := Color("ffd166"), font_size := 24) -> void:
 	var label := FloatingText.new()
 	label.text = text_value
-	label.add_theme_font_size_override("font_size", 24)
-	label.modulate = Color("ffd166")
+	label.add_theme_font_size_override("font_size", font_size)
+	label.modulate = color
 	label.z_index = 10
 	parent.add_child(label)
 	label.global_position = at - Vector2(20, 40)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/abilities/ability_disable_part.gd" id="2_ability_disable_part"]
+
+[sub_resource type="Resource" id="Ability_0"]
+script = ExtResource("2_ability_disable_part")
+display_name = "Apagón"
+duration = 4.0
+
+[resource]
+script = ExtResource("1_def")
+id = &"gremlin"
+display_name = "Gremlin"
+description = "Apaga tus piezas un rato."
+color = Color(0.45, 0.85, 0.35, 1)
+hp_multiplier = 1.0
+min_round = 1
+move_speed = 80.0
+action_interval = 5.0
+abilities = [SubResource("Ability_0")]
+hit_points = 15

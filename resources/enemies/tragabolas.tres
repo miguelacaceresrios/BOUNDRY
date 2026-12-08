@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/enemy_definition.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/abilities/ability_drain_pull.gd" id="2_ability_drain_pull"]
+
+[sub_resource type="Resource" id="Ability_0"]
+script = ExtResource("2_ability_drain_pull")
+display_name = "Succión"
+duration = 1.6
+force = 700.0
+
+[resource]
+script = ExtResource("1_def")
+id = &"tragabolas"
+display_name = "Tragabolas"
+description = "Succiona la bola hacia el drenaje."
+color = Color(0.65, 0.4, 1, 1)
+hp_multiplier = 1.15
+min_round = 1
+move_speed = 60.0
+action_interval = 6.5
+abilities = [SubResource("Ability_0")]
+hit_points = 15

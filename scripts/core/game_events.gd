@@ -26,3 +26,17 @@ signal build_requested(definition: Resource)
 signal build_mode_changed(definition: Resource)
 ## Se colocó una pieza nueva en el tablero.
 signal part_placed(part: Node2D, definition: Resource)
+
+# --- Run ---
+## Empezó una run. [param info]: seed, pattern_name.
+signal run_started(info: Dictionary)
+## Empezó una ronda contra [param enemy_name].
+signal round_started(round_number: int, enemy_name: String, enemy_description: String)
+signal enemy_hp_changed(hp: int, max_hp: int)
+## Un enemigo saboteó algo; [param text] se muestra en [param at].
+signal enemy_acted(text: String, at: Vector2)
+signal balls_changed(balls_left: int, max_balls: int)
+## Se derrotó al enemigo de la ronda y se cobró [param bonus].
+signal round_won(round_number: int, bonus: int)
+## Se acabaron las bolas. [param stats]: round, rounds_cleared, scrap_earned, scrap_total, best_round.
+signal run_lost(stats: Dictionary)

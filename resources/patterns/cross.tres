@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SlotPattern" format=3]
+
+[ext_resource type="Script" path="res://scripts/building/slot_pattern.gd" id="1_pattern"]
+
+[resource]
+script = ExtResource("1_pattern")
+id = &"cross"
+display_name = "Aspa"
+points = PackedVector2Array(290, 490, 220, 428, 220, 552, 360, 428, 360, 552, 150, 366, 150, 614, 430, 366, 430, 614, 80, 304, 80, 676, 500, 304, 500, 676, 290, 330, 290, 650, 130, 490, 450, 490)
+removal_chance = 0.1
+special_chance = 0.2
+min_slots = 8

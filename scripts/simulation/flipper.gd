@@ -25,6 +25,7 @@ enum Side { LEFT, RIGHT }
 
 var _angle := 0.0
 var _polygon := PackedVector2Array()
+var _frozen_time := 0.0
 
 
 func _ready() -> void:
@@ -41,9 +42,25 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	var action := &"flip_left" if side == Side.LEFT else &"flip_right"
-	var target := -deg_to_rad(active_angle_deg) if Input.is_action_pressed(action) else deg_to_rad(rest_angle_deg)
+	var pressed := Input.is_action_pressed(action)
+	if _frozen_time > 0.0:
+		_frozen_time = maxf(_frozen_time - delta, 0.0)
+		pressed = false
+		if _frozen_time == 0.0:
+			queue_redraw()
+	var target := -deg_to_rad(active_angle_deg) if pressed else deg_to_rad(rest_angle_deg)
 	_angle = move_toward(_angle, target, swing_speed * delta)
 	rotation = _angle * _dir()
+
+
+## Bloquea el flipper en reposo durante [param seconds] (sabotaje de enemigos).
+func freeze_for(seconds: float) -> void:
+	_frozen_time = maxf(_frozen_time, seconds)
+	queue_redraw()
+
+
+func is_frozen() -> bool:
+	return _frozen_time > 0.0
 
 
 func _dir() -> float:
@@ -75,5 +92,5 @@ func _build_polygon() -> PackedVector2Array:
 
 func _draw() -> void:
 	if _polygon.size() >= 3:
-		draw_colored_polygon(_polygon, color)
+		draw_colored_polygon(_polygon, Color("8fe3ff") if is_frozen() else color)
 	draw_circle(Vector2.ZERO, 4.0, Color("2a2a3a"))

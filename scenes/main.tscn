@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/economy/economy.gd" id="5_economy"]
 [ext_resource type="Script" path="res://scripts/building/build_controller.gd" id="6_build"]
+[ext_resource type="Script" path="res://scripts/run/run_manager.gd" id="7_run"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -21,11 +22,16 @@ position = Vector2(1250, 1005)
 [node name="Economy" type="Node" parent="."]
 script = ExtResource("5_economy")
 
-[node name="BuildController" type="Node2D" parent="." node_paths=PackedStringArray("board", "economy", "ball")]
+[node name="RunManager" type="Node" parent="." node_paths=PackedStringArray("board", "ball", "economy")]
+script = ExtResource("7_run")
+board = NodePath("../Board")
+ball = NodePath("../Ball")
+economy = NodePath("../Economy")
+
+[node name="BuildController" type="Node2D" parent="." node_paths=PackedStringArray("board", "economy")]
 script = ExtResource("6_build")
 board = NodePath("../Board")
 economy = NodePath("../Economy")
-ball = NodePath("../Ball")
 
 [node name="HUD" parent="." node_paths=PackedStringArray("economy") instance=ExtResource("4_hud")]
 economy = NodePath("../Economy")

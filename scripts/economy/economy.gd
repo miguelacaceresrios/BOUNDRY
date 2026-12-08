@@ -38,6 +38,11 @@ func cost_of(definition: PartDefinition) -> int:
 	return roundi(definition.base_cost * pow(definition.cost_growth, bought))
 
 
+func add_currency(amount: int) -> void:
+	currency += amount
+	GameEvents.currency_changed.emit(currency)
+
+
 func can_afford(definition: PartDefinition) -> bool:
 	return currency >= cost_of(definition)
 
@@ -54,7 +59,9 @@ func try_buy(definition: PartDefinition) -> bool:
 
 
 func _on_part_hit(part: Node2D, base_points: int) -> void:
-	var gained := roundi(base_points * multiplier())
+	# Las piezas en casillas especiales multiplican sus puntos.
+	var slot_multiplier: int = part.get_meta(&"slot_multiplier", 1)
+	var gained := roundi(base_points * slot_multiplier * multiplier())
 	combo += 1
 	_combo_timer = combo_window
 	currency += gained
